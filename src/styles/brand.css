@@ -1,0 +1,56 @@
+:root {
+  --brand-primary: #1e3a8a;
+  --brand-primary-hover: #172554;
+  --brand-primary-dark: #172554;
+  --brand-primary-light: #eff6ff;
+  --brand-primary-tint: #dbeafe;
+  --brand-accent: #d97706;
+  --brand-accent-light: #fef3c7;
+  --brand-surface: #f8fafc;
+  --brand-border: #cbd5e1;
+}
+
+.hrms-box-accent {
+  border-left: 4px solid var(--brand-primary);
+  background-color: var(--brand-primary-light);
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+
+  tr {
+    page-break-inside: avoid;
+  }
+}

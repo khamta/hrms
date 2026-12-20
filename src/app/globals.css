@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@import "../styles/brand.css";
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Noto Sans Lao", "Phetsarath OT", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+  background-color: #f8fafc;
+  color: #0f172a;
+  overscroll-behavior-y: contain;
+}

@@ -1,0 +1,7 @@
+flowchart LR
+  ORG["organizations (PK id, UK code)"] --> EMP["employees (PK id, UK qrToken, FK org/dept/pos/shift/user)"]
+  EMP --> ATT["attendance_records (UK emp+workDate)"]
+  EMP --> LV["leave_balances & leave_requests"]
+  EMP --> WF["employee_welfare & welfare_claims"]
+  EMP --> PAY["payroll_runs -> payroll_items"]
+  EMP --> KPI["performance_evaluations & training_records"]

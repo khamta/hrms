@@ -1,0 +1,4 @@
+flowchart LR
+  E["Employee / Kiosk"] <--> P21(("2.1 ສະແກນ & CSV Import")) --> D8[("attendance_records")]
+  E <--> P22(("2.2 ລາພັກ, OT & ສະຫວັດດີການ")) --> D9[("leave_requests, overtime_requests, welfare_claims")]
+  H["HR / Manager"] <--> P23(("2.3 Payroll & KPI")) --> D10[("payroll_runs, payroll_items, evaluations")]

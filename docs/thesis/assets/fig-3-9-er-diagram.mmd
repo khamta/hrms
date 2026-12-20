@@ -1,0 +1,16 @@
+erDiagram
+  ORGANIZATION ||--o{ DEPARTMENT : has
+  ORGANIZATION ||--o{ EMPLOYEE : employs
+  DEPARTMENT ||--o{ EMPLOYEE : groups
+  POSITION ||--o{ EMPLOYEE : defines
+  WORK_SHIFT ||--o{ EMPLOYEE : assigns
+  USER ||--o| EMPLOYEE : links
+  EMPLOYEE ||--o{ ATTENDANCE_RECORD : logs
+  EMPLOYEE ||--o{ LEAVE_REQUEST : submits
+  LEAVE_TYPE ||--o{ LEAVE_REQUEST : categorizes
+  EMPLOYEE ||--o{ OVERTIME_REQUEST : requests
+  EMPLOYEE ||--o{ WELFARE_CLAIM : claims
+  WELFARE_TYPE ||--o{ WELFARE_CLAIM : defines
+  PAYROLL_RUN ||--o{ PAYROLL_ITEM : contains
+  EMPLOYEE ||--o{ PAYROLL_ITEM : receives
+  EMPLOYEE ||--o{ PERFORMANCE_EVALUATION : evaluated

@@ -1,0 +1,188 @@
+import type { BriefData, DocBlock } from "../types";
+
+export function buildChapter3(brief: BriefData): DocBlock[] {
+  return [
+    { type: "chapter", no: "ບົດທີ 3", title: "ການວິເຄາະ ແລະ ອອກແບບລະບົບ" },
+    { type: "h2", text: "3.1 ການວິເຄາະລະບົບ (System Analysis)" },
+    { type: "h3", text: "3.1.1 ຂັ້ນຕອນການເຮັດວຽກຂອງລະບົບປັດຈຸບັນ" },
+    {
+      type: "para",
+      indent: true,
+      text: "ໃນອົງກອນທົ່ວໄປທີ່ຍັງບໍ່ມີລະບົບ HRMS ແບບລວມສູນ, ການຄຸ້ມຄອງພະນັກງານຕ້ອງອາໄສເອກະສານເຈ້ຍ ແລະ ໄຟລ໌ Excel ຫຼາຍໄຟລ໌ແຍກກັນ ຕັ້ງແຕ່ການລົງເວລາເຂົ້າ-ອອກ, ການຂໍລາພັກ, ການເບີກສະຫວັດດີການ ຈົນເຖິງການຄິດໄລ່ເງິນເດືອນທ້າຍເດືອນ.",
+    },
+    { type: "figure", file: "fig-3-1-old-system.png", caption: "ຮູບທີ 3.1 ຂັ້ນຕອນການເຮັດວຽກຂອງລະບົບປັດຈຸບັນ (Manual)" },
+
+    { type: "h3", text: "3.1.2 ການວິເຄາະບັນຫາ, ສາເຫດ ແລະ ແນວທາງແກ້ໄຂ" },
+    {
+      type: "table",
+      caption: "ຕາຕະລາງທີ 3.1 ສະຫຼຸບບັນຫາ, ສາເຫດ ແລະ ແນວທາງແກ້ໄຂດ້ວຍລະບົບ HRMS",
+      headers: ["ລ/ດ", "ບັນຫາທີ່ພົບ", "ສາເຫດ", "ແນວທາງແກ້ໄຂໃນລະບົບໃໝ່"],
+      colWidths: [8, 28, 28, 36],
+      rows: [
+        ["1", "ຂໍ້ມູນພະນັກງານ/ສັນຍາກະແຈກກະຈາຍ", "ເກັບໃນເຈ້ຍ/Excel ແຍກຕາມພະແນກ ຫຼື ສາຂາ", "ຖານຂໍ້ມູນກາງ Multi-Organization ພ້ອມແຈ້ງເຕືອນສັນຍາໃກ້ໝົດ"],
+        ["2", "ການລົງເວລາເຂົ້າ-ອອກບໍ່ Real-time", "ເຊັນປຶ້ມ ຫຼື ດຶງໄຟລ໌ຈາກເຄື່ອງສະແກນຊ້າ", "ສະແກນ 4 ຮູບແບບ (QR, GPS+Photo, Kiosk PIN, CSV Import) ຄິດໄລ່ມາຊ້າທັນທີ"],
+        ["3", "ຕິດຕາມໂຄຕ້າວັນພັກ ແລະ ລາພັກຍາກ", "ໃຊ້ໃບຄຳຮ້ອງເຈ້ຍ ບໍ່ຫັກວັນພັກລັດຖະການອັດຕະໂນມັດ", "ປະເພດລາພັກກຳນົດເອງ + ຫັກວັນພັກອັດຕະໂນມັດ + ຕັດໂຄຕ້າ ACID"],
+        ["4", "ສະຫວັດດີການຂາດຄວາມຍືດຫຍຸ່ນ", "ແຕ່ລະອົງກອນມີສະຫວັດດີການ ແລະ ວົງເງິນຕ່າງກັນ", "ປະເພດສະຫວັດດີການກຳນົດເອງ + ກວດວົງເງິນສູງສຸດຕໍ່ປີອັດຕະໂນມັດ"],
+        ["5", "ຄິດໄລ່ເງິນເດືອນ (Payroll) ຊ້າ & ຜິດພາດ", "ລວມ OT, ສະຫວັດດີການ, ຫັກຊ້າ, SSO, ພາສີດ້ວຍມື", "ຄິດໄລ່ Payroll ພາຍໃນ Transaction ດຽວ + ອອກໃບສະລິບ Payslip A4"],
+      ],
+    },
+
+    { type: "h3", text: "3.1.3 ຄວາມຕ້ອງການຂອງລະບົບໃໝ່ຕາມສິດຜູ້ໃຊ້ (RBAC)" },
+    {
+      type: "table",
+      caption: "ຕາຕະລາງທີ 3.2 ຕາຕະລາງສິດຜູ້ໃຊ້ງານ 3 ລະດັບ (RBAC Matrix)",
+      headers: ["Role", "ຊື່ບົດບາດ", "ສິດການເຂົ້າເຖິງ ແລະ ໜ້າທີ່ຫຼັກ"],
+      colWidths: [16, 26, 58],
+      rows: [
+        ["ADMIN", "ຜູ້ບໍລິຫານ / HR Admin", "ຈັດການ Multi-Org, ຂໍ້ມູນພື້ນຖານທັງໝົດ, ກຳນົດປະເພດລາພັກ/ສະຫວັດດີການ, Import CSV, ອະນຸມັດຂັ້ນສຸດທ້າຍ, Payroll, ລາຍງານທັງໝົດ & Audit Logs"],
+        ["MANAGER", "ຫົວໜ້າພະແນກ", "ເບິ່ງຂໍ້ມູນພະນັກງານ/ສະແກນເຂົ້າ-ອອກ, ອະນຸມັດລາພັກ/OT/ສະຫວັດດີການ, ປະເມີນ KPI/ຝຶກອົບຮົມ ແລະ ເບິ່ງລາຍງານ"],
+        ["EMPLOYEE", "ພະນັກງານ (Self-Service)", "ສະແກນເຂົ້າ-ອອກ (QR/GPS+Photo/Kiosk PIN), ຍື່ນຂໍລາພັກ/OT/ເບີກສະຫວັດດີການ, ເບິ່ງ Payslip, ບັດ QR Code ແລະ ຜົນ KPI ຂອງຕົນເອງ"],
+      ],
+    },
+
+    { type: "h2", text: "3.2 ການອອກແບບລະບົບ (System Design)" },
+    { type: "h3", text: "3.2.1 ຂັ້ນຕອນການເຮັດວຽກຂອງລະບົບໃໝ່" },
+    { type: "figure", file: "fig-3-2-new-system.png", caption: "ຮູບທີ 3.2 ຂັ້ນຕອນການເຮັດວຽກຂອງລະບົບ HRMS ໃໝ່" },
+
+    { type: "h3", text: "3.2.2 ຊັບພະຍາກອນ Hardware ແລະ Software" },
+    {
+      type: "table",
+      caption: "ຕາຕະລາງທີ 3.3 ຄວາມຕ້ອງການດ້ານ Hardware ແລະ Software",
+      headers: ["ປະເພດ", "ລາຍການ", "ສະເປັກຂັ້ນຕ່ຳ / ແນະນຳ"],
+      colWidths: [20, 32, 48],
+      rows: [
+        ["Hardware", "ເຄື່ອງ Server / PC", "CPU 4 Cores, RAM 8–16 GB, SSD 256 GB, ເຄື່ອງສະແກນ QR/Barcode USB ຫຼື ກ້ອງ Webcam"],
+        ["Software", "OS & Runtime", "Windows 10/11 ຫຼື Linux, Docker Desktop, Bun 1.3+ / Node.js 22+"],
+        ["Database", "DBMS", "PostgreSQL 16 (Docker Port 5437) + Prisma ORM 6"],
+        ["Client", "Web Browser", "Google Chrome / Microsoft Edge / Safari (ຮອງຮັບ GPS & Camera API)"],
+      ],
+    },
+
+    { type: "h3", text: "3.2.3 Context Diagram" },
+    { type: "figure", file: "fig-3-3-context-diagram.png", caption: "ຮູບທີ 3.3 Context Diagram ຂອງລະບົບ HRMS" },
+
+    { type: "h3", text: "3.2.4 Process Hierarchy Chart (PHC)" },
+    { type: "figure", file: "fig-3-4-phc.png", caption: "ຮູບທີ 3.4 Process Hierarchy Chart (PHC) ຂອງລະບົບ HRMS" },
+
+    { type: "h3", text: "3.2.5 Data Flow Diagram (Level 0 & Level 1)" },
+    { type: "figure", file: "fig-3-5-dfd-level0.png", caption: "ຮູບທີ 3.5 Data Flow Diagram Level 0" },
+    { type: "figure", file: "fig-3-6-dfd-l1-p1.png", caption: "ຮູບທີ 3.6 DFD Level 1 — ຂະບວນການ 1.0 ຂໍ້ມູນພື້ນຖານ & ນະໂຍບາຍ" },
+    { type: "figure", file: "fig-3-7-dfd-l1-p2.png", caption: "ຮູບທີ 3.7 DFD Level 1 — ຂະບວນການ 2.0 ການດຳເນີນງານຫຼັກ" },
+    { type: "figure", file: "fig-3-8-dfd-l1-p3.png", caption: "ຮູບທີ 3.8 DFD Level 1 — ຂະບວນການ 3.0 ລາຍງານ & ພິມເອກະສານ" },
+
+    { type: "h3", text: "3.2.6 Entity-Relationship Diagram (E-R Diagram)" },
+    { type: "figure", file: "fig-3-9-er-diagram.png", caption: "ຮູບທີ 3.9 E-R Diagram ຂອງຖານຂໍ້ມູນ HRMS (PostgreSQL 16)" },
+
+    { type: "h3", text: "3.2.7 Table Mapping" },
+    { type: "figure", file: "fig-3-10-table-mapping.png", caption: "ຮູບທີ 3.10 Table Mapping 21 ຕາຕະລາງຂອງລະບົບ HRMS" },
+
+    { type: "h3", text: "3.2.8 ພົດຈະນານຸກົມຂໍ້ມູນ (Data Dictionary — ກົງກັບ Prisma Schema 100%)" },
+    {
+      type: "para",
+      indent: true,
+      text: `ຕາຕະລາງ Data Dictionary ຕໍ່ໄປນີ້ຖອດແບບໂດຍກົງຈາກໄຟລ໌ prisma/schema.prisma ຂອງລະບົບ ${brief.project.title_lo} ໃນຖານຂໍ້ມູນ PostgreSQL 16:`,
+    },
+    {
+      type: "table",
+      caption: "ຕາຕະລາງທີ 3.4 Data Dictionary — ຕາຕະລາງ organizations (ຂໍ້ມູນອົງກອນ/ສາຂາ)",
+      headers: ["Attribute", "ປະເພດ (PG)", "ຂະໜາດ", "ຄວາມໝາຍ", "Null", "Key", "ອ້າງອີງ"],
+      colWidths: [17, 15, 9, 28, 7, 8, 16],
+      rows: [
+        ["id", "TEXT", "cuid", "ລະຫັດອ້າງອີງອົງກອນ", "NO", "PK", "-"],
+        ["code", "TEXT", "255", "ລະຫັດອົງກອນ (ORG-001)", "NO", "UK", "-"],
+        ["nameLo / nameEn", "TEXT", "255", "ຊື່ອົງກອນພາສາລາວ / ອັງກິດ", "NO", "-", "-"],
+        ["addressLo / phone", "TEXT", "255", "ທີ່ຢູ່ສຳນັກງານ ແລະ ເບີໂທ", "YES", "-", "-"],
+        ["currency / Symbol", "TEXT", "20", "ສະກຸນເງິນ (LAK / ກີບ)", "NO", "-", "-"],
+        ["officeLat / Lng", "DOUBLE", "8B", "ພິກັດ GPS ຫ້ອງການ", "YES", "-", "-"],
+        ["geofenceRadiusM", "INTEGER", "4B", "ລັດສະໝີ Geofence (ແມັດ)", "NO", "-", "-"],
+        ["isDefault / isActive", "BOOLEAN", "1B", "ອົງກອນຫຼັກ / ສະຖານະໃຊ້ງານ", "NO", "-", "-"],
+      ],
+    },
+    {
+      type: "table",
+      caption: "ຕາຕະລາງທີ 3.5 Data Dictionary — ຕາຕະລາງ employees (ຂໍ້ມູນພະນັກງານ & ສັນຍາຈ້າງ)",
+      headers: ["Attribute", "ປະເພດ (PG)", "ຂະໜາດ", "ຄວາມໝາຍ", "Null", "Key", "ອ້າງອີງ"],
+      colWidths: [17, 15, 9, 28, 7, 8, 16],
+      rows: [
+        ["id", "TEXT", "cuid", "ລະຫັດພະນັກງານ", "NO", "PK", "-"],
+        ["organizationId", "TEXT", "cuid", "ລະຫັດອົງກອນສັງກັດ", "NO", "FK", "organizations.id"],
+        ["code", "TEXT", "50", "ລະຫັດພະນັກງານ (EMP-001)", "NO", "UK", "Composite org+code"],
+        ["qrToken", "TEXT", "100", "ລະຫັດ QR Code ປະຈຳບັດ", "NO", "UK", "-"],
+        ["kioskPin", "TEXT", "10", "ລະຫັດ PIN ສຳລັບ Kiosk", "NO", "-", "-"],
+        ["firstName / lastName", "TEXT", "100", "ຊື່ ແລະ ນາມສະກຸນ", "NO", "-", "-"],
+        ["departmentId", "TEXT", "cuid", "ພະແນກສັງກັດ", "NO", "FK", "departments.id"],
+        ["positionId", "TEXT", "cuid", "ຕຳແໜ່ງງານ", "NO", "FK", "positions.id"],
+        ["shiftId", "TEXT", "cuid", "ກະເຮັດວຽກ", "NO", "FK", "work_shifts.id"],
+        ["userId", "TEXT", "cuid", "ບັນຊີຜູ້ໃຊ້ (1:1)", "YES", "FK,UK", "users.id"],
+        ["contractType", "ENUM", "20", "PERMANENT/FIXED_TERM/PROBATION", "NO", "-", "-"],
+        ["contractEndDate", "TIMESTAMP", "8B", "ວັນໝົດອາຍຸສັນຍາຈ້າງ", "YES", "-", "-"],
+        ["baseSalary", "DECIMAL", "(14,2)", "ເງິນເດືອນພື້ນຖານ", "NO", "-", "-"],
+        ["status", "ENUM", "20", "ACTIVE/ON_LEAVE/SUSPENDED/RESIGNED", "NO", "-", "-"],
+      ],
+    },
+    {
+      type: "table",
+      caption: "ຕາຕະລາງທີ 3.6 Data Dictionary — ຕາຕະລາງ attendance_records (ການສະແກນເຂົ້າ-ອອກວຽກ)",
+      headers: ["Attribute", "ປະເພດ (PG)", "ຂະໜາດ", "ຄວາມໝາຍ", "Null", "Key", "ອ້າງອີງ"],
+      colWidths: [17, 15, 9, 28, 7, 8, 16],
+      rows: [
+        ["id", "TEXT", "cuid", "ລະຫັດບັນທຶກເວລາ", "NO", "PK", "-"],
+        ["organizationId", "TEXT", "cuid", "ລະຫັດອົງກອນ", "NO", "FK", "organizations.id"],
+        ["employeeId", "TEXT", "cuid", "ລະຫັດພະນັກງານ", "NO", "FK,UK", "employees.id"],
+        ["shiftId", "TEXT", "cuid", "ກະເຮັດວຽກທີ່ໃຊ້ຄິດໄລ່", "NO", "FK", "work_shifts.id"],
+        ["workDate", "DATE", "4B", "ວັນທີເຮັດວຽກ", "NO", "UK", "Composite emp+date"],
+        ["checkInAt / checkOutAt", "TIMESTAMP", "8B", "ເວລາເຂົ້າ / ອອກວຽກ", "YES", "-", "-"],
+        ["checkInMethod", "ENUM", "20", "QR_BARCODE/GPS_PHOTO/KIOSK_PIN/DEVICE_IMPORT/MANUAL_HR", "YES", "-", "-"],
+        ["checkInLat / Lng / DistanceM", "DOUBLE/INT", "8B", "ພິກັດ GPS & ໄລຍະຫ່າງ (ແມັດ)", "YES", "-", "-"],
+        ["checkInPhoto", "TEXT", "base64", "ຮູບຖ່າຍຢືນຢັນຕົວຕົນ (Selfie)", "YES", "-", "-"],
+        ["status", "ENUM", "20", "ON_TIME/LATE/EARLY_LEAVE/ABSENT", "NO", "-", "-"],
+        ["lateMinutes / workedHours", "INT/DEC", "(5,2)", "ນາທີມາຊ້າ ແລະ ຊົ່ວໂມງເຮັດວຽກ", "NO", "-", "-"],
+      ],
+    },
+    {
+      type: "table",
+      caption: "ຕາຕະລາງທີ 3.7 Data Dictionary — ຕາຕະລາງ leave_types & leave_requests (ວັນພັກກຳນົດເອງ)",
+      headers: ["Attribute", "ປະເພດ (PG)", "ຂະໜາດ", "ຄວາມໝາຍ", "Null", "Key", "ອ້າງອີງ"],
+      colWidths: [17, 15, 9, 28, 7, 8, 16],
+      rows: [
+        ["leave_types.id", "TEXT", "cuid", "ລະຫັດປະເພດການລາພັກ", "NO", "PK", "-"],
+        ["defaultDaysPerYear", "DECIMAL", "(5,1)", "ໂຄຕ້າວັນພັກຕໍ່ປີ (ຜູ້ໃຊ້ກຳນົດ)", "NO", "-", "-"],
+        ["isPaid / allowCarryOver", "BOOLEAN", "1B", "ຮັບເງິນເດືອນ / ສະສົມຂ້າມປີ", "NO", "-", "-"],
+        ["leave_requests.requestNo", "TEXT", "30", "ເລກທີຄຳຂໍ (LV-2026-0001)", "NO", "UK", "-"],
+        ["startDate / endDate", "DATE", "4B", "ວັນເລີ່ມ ແລະ ວັນສິ້ນສຸດລາ", "NO", "-", "-"],
+        ["totalDays", "DECIMAL", "(5,1)", "ຈຳນວນວັນເຮັດວຽກ (ຫັກວັນພັກແລ້ວ)", "NO", "-", "-"],
+        ["status", "ENUM", "20", "PENDING/MANAGER_APPROVED/APPROVED/REJECTED", "NO", "-", "-"],
+      ],
+    },
+    {
+      type: "table",
+      caption: "ຕາຕະລາງທີ 3.8 Data Dictionary — ຕາຕະລາງ welfare_types & welfare_claims (ສະຫວັດດີການກຳນົດເອງ)",
+      headers: ["Attribute", "ປະເພດ (PG)", "ຂະໜາດ", "ຄວາມໝາຍ", "Null", "Key", "ອ້າງອີງ"],
+      colWidths: [17, 15, 9, 28, 7, 8, 16],
+      rows: [
+        ["welfare_types.id", "TEXT", "cuid", "ລະຫັດປະເພດສະຫວັດດີການ", "NO", "PK", "-"],
+        ["category", "ENUM", "20", "SSO/ALLOWANCE/MEDICAL/BONUS/LOAN_FUND/CUSTOM", "NO", "-", "-"],
+        ["calcMode", "ENUM", "20", "FIXED_MONTHLY/PERCENT_SALARY/PER_DAY_WORKED/CLAIM_BASED", "NO", "-", "-"],
+        ["defaultAmount / maxAnnualLimit", "DECIMAL", "(14,2)", "ມູນຄ່າເລີ່ມຕົ້ນ & ວົງເງິນສູງສຸດ/ປີ", "NO", "-", "-"],
+        ["includeInPayroll / isDeduction", "BOOLEAN", "1B", "ລວມໃນ Payroll / ເປັນລາຍການຫັກ", "NO", "-", "-"],
+        ["welfare_claims.claimNo", "TEXT", "30", "ເລກທີຄຳຂໍເບີກ (WFC-2026-0001)", "NO", "UK", "-"],
+        ["amount / receiptRef / status", "DEC/TEXT", "(14,2)", "ຈຳນວນເງິນເບີກ, ໃບບິນ & ສະຖານະ", "NO", "-", "-"],
+      ],
+    },
+    {
+      type: "table",
+      caption: "ຕາຕະລາງທີ 3.9 Data Dictionary — ຕາຕະລາງ payroll_runs, payroll_items & KPI/Training",
+      headers: ["Attribute", "ປະເພດ (PG)", "ຂະໜາດ", "ຄວາມໝາຍ", "Null", "Key", "ອ້າງອີງ"],
+      colWidths: [17, 15, 9, 28, 7, 8, 16],
+      rows: [
+        ["payroll_runs.runNo", "TEXT", "40", "ເລກທີຮອບເງິນເດືອນ (PAY-YYYYMM)", "NO", "UK", "-"],
+        ["totalGross / totalDeductions / totalNet", "DECIMAL", "(16,2)", "ລວມລາຍຮັບ, ລວມຫັກ & ຈ່າຍສຸດທິ", "NO", "-", "-"],
+        ["payroll_items.baseSalary / otAmount", "DECIMAL", "(14,2)", "ເງິນເດືອນພື້ນຖານ & ຄ່າ OT", "NO", "-", "-"],
+        ["welfareAllowance / welfareClaims", "DECIMAL", "(14,2)", "ສະຫວັດດີການປະຈຳ & ຂໍເບີກ", "NO", "-", "-"],
+        ["lateDeduction / ssoDeduction / taxDeduction", "DECIMAL", "(14,2)", "ຫັກມາຊ້າ, ປະກັນສັງຄົມ & ພາສີ", "NO", "-", "-"],
+        ["performance_evaluations.totalScore / grade", "DEC/TEXT", "(5,2)", "ຄະແນນ KPI ຖ່ວງນ້ຳໜັກ & ເກຣດ A–F", "NO", "-", "-"],
+        ["training_records.status / certificateNo", "ENUM/TEXT", "50", "ສະຖານະຝຶກອົບຮົມ & ໃບຢັ້ງຢືນ", "NO", "-", "-"],
+      ],
+    },
+  ];
+}

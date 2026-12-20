@@ -1,0 +1,63 @@
+# ==============================================================================
+# PROJECT BRIEF TEMPLATE — ລະບົບຈັດການ ແລະ ຄຸ້ມຄອງພະນັກງານ (HRMS — Multi-Organization)
+# ==============================================================================
+
+project:
+  slug: "hrms"
+  title_lo: "ລະບົບຈັດການ ແລະ ຄຸ້ມຄອງພະນັກງານ (HRMS)"
+  title_en: "Human Resource Management System (HRMS)"
+  business_type: "ລະບົບຄຸ້ມຄອງຊັບພະຍາກອນມະນຸດແບບກາງ ຮອງຮັບຫຼາຍອົງກອນ (Multi-Organization HRM, Attendance, Leave, Welfare & Payroll)"
+  default_locale: "lo"
+  report_language: "lo"
+  auto_run: true
+
+platform:
+  type: "web"
+  stack: "Next.js 15 + React 19 + TypeScript + Prisma + PostgreSQL"
+  database: "PostgreSQL 16"
+  db_port: 5437
+
+theme:
+  preset_name: "Royal Navy & Gold"
+  colors:
+    primary: "#1E3A8A"
+    primary_dark: "#172554"
+    primary_light: "#EFF6FF"
+    primary_tint: "#DBEAFE"
+    accent: "#D97706"
+    accent_light: "#FEF3C7"
+    neutral_dark: "#0F172A"
+    neutral_body: "#334155"
+    neutral_muted: "#64748B"
+    neutral_border: "#CBD5E1"
+    surface_bg: "#F8FAFC"
+    danger: "#DC2626"
+    danger_light: "#FEE2E2"
+    success: "#059669"
+    success_light: "#D1FAE5"
+  box_style:
+    variant: "left-accent"
+    border_radius_px: 8
+    border_width_pt: 1.25
+    fill_mode: "tinted"
+    code_block_left_bar: true
+  table_style:
+    header_bg: "#1E3A8A"
+    header_text: "#FFFFFF"
+    zebra_striping: true
+    border_style: "full-grid"
+    border_color: "#CBD5E1"
+    gantt_bar_color: "#D97706"
+  header_style:
+    chapter_style: "centered-underline"
+    chapter_color: "#1E3A8A"
+    h2_color: "#0F172A"
+    h3_color: "#1E3A8A"
+    webapp_sidebar: "dark"
+    report_header_accent: true
+  slide_style:
+    layout_theme: "split-panel"
+    title_slide_bg: "dark"
+    section_divider_bg: "dark"
+    card_accent: "left-bar"
+    diagram_style: "rounded"
