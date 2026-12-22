@@ -26,6 +26,7 @@ import {
   TrendingUp,
   FileBarChart,
   IdCard,
+  UserCog,
   ShieldCheck,
   LogOut,
   Globe,
@@ -65,6 +66,7 @@ const iconMap: Record<
   TrendingUp,
   FileBarChart,
   IdCard,
+  UserCog,
   ShieldCheck,
 };
 

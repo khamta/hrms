@@ -24,6 +24,7 @@ export interface NavItem {
     | "TrendingUp"
     | "FileBarChart"
     | "IdCard"
+    | "UserCog"
     | "ShieldCheck";
   roles: Role[];
 }
@@ -85,6 +86,7 @@ export const navGroups: NavGroup[] = [
   {
     groupKey: "nav.groupSystem",
     items: [
+      { key: "nav.users", href: "/users", icon: "UserCog", roles: ["ADMIN"] },
       { key: "nav.auditLogs", href: "/audit-logs", icon: "ShieldCheck", roles: ["ADMIN"] },
     ],
   },
