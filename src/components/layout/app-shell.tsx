@@ -34,6 +34,7 @@ import {
   Download,
 } from "lucide-react";
 import { BrandLogo } from "@/config/brand";
+import { withBasePath } from "@/config/base-path";
 import { navGroups, type NavItem } from "@/config/nav";
 import { siteConfig, type Locale } from "@/config/site";
 import { useI18n } from "@/i18n/client";
@@ -119,7 +120,7 @@ export function AppShell({
         : t("auth.roleEmployee");
 
   const handleOrgSwitch = async (organizationId: string) => {
-    await fetch("/api/org/switch", {
+    await fetch(withBasePath("/api/org/switch"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ organizationId }),
@@ -216,7 +217,10 @@ export function AppShell({
         variant="outline"
         size="sm"
         className="w-full justify-center border-blue-800 bg-blue-950/60 text-blue-100 hover:bg-blue-900 hover:text-white"
-        onClick={() => signOut({ callbackUrl: "/login" })}
+        onClick={async () => {
+          await signOut({ redirect: false });
+          window.location.assign(withBasePath("/login"));
+        }}
       >
         <LogOut className="h-3.5 w-3.5" />
         {t("auth.signOut")}
@@ -308,7 +312,7 @@ export function AppShell({
             {/* Compact Brand Icon on Mobile */}
             <Link href="/" className="lg:hidden shrink-0">
               <img
-                src="/icons/icon-192x192.png"
+                src={withBasePath("/icons/icon-192x192.png")}
                 alt="HRMS"
                 className="h-8 w-8 rounded-lg shadow-sm"
               />

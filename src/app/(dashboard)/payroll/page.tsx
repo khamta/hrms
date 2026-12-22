@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Wallet, Plus, Printer, CheckCircle2 } from "lucide-react";
 import { Button, Card, Input, Label, Modal, Badge } from "@/components/ui/primitives";
+import { withBasePath } from "@/config/base-path";
 import { formatCurrency } from "@/lib/format";
 
 interface PayrollItemRow {
@@ -50,7 +51,7 @@ export default function PayrollPage() {
   const [busy, setBusy] = useState(false);
 
   const loadData = useCallback(async () => {
-    const res = await fetch("/api/payroll");
+    const res = await fetch(withBasePath("/api/payroll"));
     const j = await res.json();
     const list: PayrollRunRow[] = j.data ?? [];
     setRuns(list);
@@ -70,7 +71,7 @@ export default function PayrollPage() {
     e.preventDefault();
     setBusy(true);
     try {
-      const res = await fetch("/api/payroll", {
+      const res = await fetch(withBasePath("/api/payroll"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ year, month, note }),
@@ -89,7 +90,7 @@ export default function PayrollPage() {
   };
 
   const updateStatus = async (id: string, status: "APPROVED" | "PAID") => {
-    await fetch("/api/payroll", {
+    await fetch(withBasePath("/api/payroll"), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, status }),

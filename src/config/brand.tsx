@@ -1,3 +1,5 @@
+import { withBasePath } from "@/config/base-path";
+
 export function BrandLogo({
   compact = false,
   dark = true,
@@ -11,7 +13,7 @@ export function BrandLogo({
     <div className="flex items-center gap-2.5 min-w-0">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#172554] ring-1 ring-amber-400/40 shadow-sm">
         <img
-          src="/icons/icon-192x192.png"
+          src={withBasePath("/icons/icon-192x192.png")}
           alt="HRMS Logo"
           className="h-full w-full object-cover"
         />

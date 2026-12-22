@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Plus, Pencil, Trash2, Search } from "lucide-react";
+import { withBasePath } from "@/config/base-path";
 import {
   Button,
   Card,
@@ -62,7 +63,7 @@ export function MasterCrud<T extends { id: string }>({
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(endpoint);
+      const res = await fetch(withBasePath(endpoint));
       const json = await res.json();
       setRows(Array.isArray(json.data) ? json.data : []);
     } finally {
@@ -107,7 +108,7 @@ export function MasterCrud<T extends { id: string }>({
     try {
       const method = editingId ? "PUT" : "POST";
       const payload = editingId ? { id: editingId, ...form } : form;
-      const res = await fetch(endpoint, {
+      const res = await fetch(withBasePath(endpoint), {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -126,7 +127,7 @@ export function MasterCrud<T extends { id: string }>({
 
   const handleDelete = async (id: string) => {
     if (!confirm("ຢືນຢັນການລຶບຂໍ້ມູນລາຍການນີ້?")) return;
-    const res = await fetch(`${endpoint}?id=${encodeURIComponent(id)}`, {
+    const res = await fetch(withBasePath(`${endpoint}?id=${encodeURIComponent(id)}`), {
       method: "DELETE",
     });
     if (!res.ok) {

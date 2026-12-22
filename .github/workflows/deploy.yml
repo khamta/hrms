@@ -1,0 +1,165 @@
+# CI/CD: test → build image (GitHub) → push GHCR → deploy ເທິງເຊີບເວີຜ່ານ self-hosted runner
+#
+#   push ຂຶ້ນ main   → test + build + push (:latest, :sha-xxxxxxx) + deploy
+#   pull request     → test + build (ບໍ່ push, ບໍ່ deploy)
+#   Actions → Run workflow → deploy ດ້ວຍມືໄດ້
+#
+# image: ghcr.io/khamta/hrms (ໃຊ້ກັບ app / migrate / studio)
+#
+# ເຊີບເວີດຽວກັບ SACDMS / Lottery / Lottery Online / Souksamai Store — ຕິດຕັ້ງ runner ແຍກສຳລັບ repo ນີ້
+# (label `hrms`, user `hrms`, /opt/actions-runner-hrms) ດ້ວຍ docker/setup-server.sh — ເບິ່ງ DEPLOY.md
+# ບໍ່ຕ້ອງຕັ້ງ secret ໃດໆ (ໃຊ້ GITHUB_TOKEN ຂອງ workflow pull image)
+#
+# Variables (ບໍ່ບັງຄັບ): DEPLOY_PATH (ຄ່າເລີ່ມຕົ້ນ /opt/hrms), NEXT_PUBLIC_APP_NAME, NEXT_PUBLIC_APP_URL — ຝັງຕອນ build
+
+name: Build & Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          # ຕົງກັບ Dockerfile (oven/bun:1.3.1)
+          bun-version: 1.3.1
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: image
+        run: |
+          echo "name=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "sha_tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ steps.image.outputs.sha_tag }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            NEXT_PUBLIC_APP_NAME=${{ vars.NEXT_PUBLIC_APP_NAME || 'HRMS Enterprise' }}
+            NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL || 'https://task-report.sdplao.com/hrms' }}
+            NEXT_PUBLIC_TIME_ZONE=${{ vars.NEXT_PUBLIC_TIME_ZONE || 'Asia/Vientiane' }}
+          cache-from: type=gha,scope=hrms
+          cache-to: type=gha,mode=max,scope=hrms
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, hrms]
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/hrms' }}
+      COMPOSE_FILE: docker-compose.prod.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            docker-compose.prod.yml
+            .env.production.example
+            docker/Caddyfile
+          sparse-checkout-cone-mode: false
+
+      - name: Image tags
+        run: |
+          base="${REGISTRY}/${GITHUB_REPOSITORY,,}"
+          echo "APP_IMAGE=${base}:sha-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Sync compose files
+        run: |
+          test -f "$DEPLOY_PATH/.env" || { echo "::error::missing $DEPLOY_PATH/.env — run docker/setup-server.sh first"; exit 1; }
+          install -d "$DEPLOY_PATH/docker"
+          cp docker-compose.prod.yml .env.production.example "$DEPLOY_PATH/"
+          cp docker/Caddyfile "$DEPLOY_PATH/docker/"
+          if ! grep -q '^STUDIO_PASSWORD_HASH=' "$DEPLOY_PATH/.env"; then
+            pw="$(openssl rand -base64 24 | tr -d '/+=')"
+            hash="$(docker run --rm caddy:2-alpine caddy hash-password --plaintext "$pw")"
+            printf '\n# Prisma Studio: http://<IP>:5559 (ສ້າງໂດຍ deploy)\nSTUDIO_USER="admin"\nSTUDIO_PASSWORD="%s"\nSTUDIO_PASSWORD_HASH='"'"'%s'"'"'\n' "$pw" "$hash" >> "$DEPLOY_PATH/.env"
+            echo "generated Prisma Studio password → STUDIO_PASSWORD in $DEPLOY_PATH/.env"
+          fi
+
+      - name: Pull & restart
+        working-directory: ${{ env.DEPLOY_PATH }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker compose pull app
+          docker logout ghcr.io
+          docker compose up -d --remove-orphans || { docker compose logs --tail 80 migrate; exit 1; }
+          # Caddyfile ເປັນ bind mount — compose ບໍ່ recreate caddy ເມື່ອໄຟລ໌ປ່ຽນ ຈຶ່ງສັ່ງ reload ເອງ (ລໍຖ້າ admin API ພ້ອມໃນຄັ້ງແລກ)
+          for i in $(seq 1 10); do
+            if docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile 2>/dev/null; then
+              break
+            fi
+            if [ "$i" -eq 10 ]; then
+              docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile
+            fi
+            sleep 1
+          done
+          if grep -q "^APP_IMAGE=" .env; then
+            sed -i "s|^APP_IMAGE=.*|APP_IMAGE=\"$APP_IMAGE\"|" .env
+          else
+            echo "APP_IMAGE=\"$APP_IMAGE\"" >> .env
+          fi
+
+      - name: Health check
+        working-directory: ${{ env.DEPLOY_PATH }}
+        run: |
+          for i in $(seq 1 30); do
+            if docker compose exec -T app node -e "fetch('http://localhost:3000/hrms/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))" 2>/dev/null; then
+              echo "deployed $APP_IMAGE"
+              docker image prune -f
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::app did not become healthy"
+          docker compose logs --tail 80 app
+          exit 1

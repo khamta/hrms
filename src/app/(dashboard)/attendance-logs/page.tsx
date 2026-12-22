@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Upload, Plus, ClipboardCheck } from "lucide-react";
 import { Button, Card, Input, Label, Modal, Select, Textarea, Badge } from "@/components/ui/primitives";
+import { withBasePath } from "@/config/base-path";
 import { formatDate, formatTime } from "@/lib/format";
 
 interface AttendanceRow {
@@ -52,8 +53,8 @@ export default function AttendanceLogsPage() {
     setLoading(true);
     try {
       const [attRes, empRes] = await Promise.all([
-        fetch(`/api/attendance/logs?month=${month}`),
-        fetch("/api/employees"),
+        fetch(withBasePath(`/api/attendance/logs?month=${month}`)),
+        fetch(withBasePath("/api/employees")),
       ]);
       const attJson = await attRes.json();
       const empJson = await empRes.json();
@@ -73,7 +74,7 @@ export default function AttendanceLogsPage() {
 
   const submitManual = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch("/api/attendance/logs", {
+    const res = await fetch(withBasePath("/api/attendance/logs"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(manualForm),
@@ -90,7 +91,7 @@ export default function AttendanceLogsPage() {
   const submitImport = async (e: React.FormEvent) => {
     e.preventDefault();
     setImportResult("");
-    const res = await fetch("/api/attendance/logs", {
+    const res = await fetch(withBasePath("/api/attendance/logs"), {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ csvText }),

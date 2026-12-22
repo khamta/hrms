@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState } from "react";
 import { useRouter } from "next/navigation";
+import { BASE_PATH } from "@/config/base-path";
 import { siteConfig, type Locale } from "@/config/site";
 import { translate } from "./index";
 
@@ -28,7 +29,7 @@ export function I18nProvider({
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
 
   const setLocale = (next: Locale) => {
-    document.cookie = `locale=${next}; path=/; max-age=31536000; SameSite=Lax`;
+    document.cookie = `locale=${next}; path=${BASE_PATH || "/"}; max-age=31536000; SameSite=Lax`;
     setLocaleState(next);
     router.refresh();
   };

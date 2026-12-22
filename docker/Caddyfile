@@ -1,0 +1,27 @@
+# Reverse proxy — ໃຊ້ກັບ docker-compose.prod.yml  ທີ່ຢູ່ມາຈາກ APP_SITE ໃນ .env ຂອງເຊີບເວີ
+#   ຍັງບໍ່ມີ DNS : APP_SITE="http://:3022" → HTTP ທຳມະດາ ຮັບທຸກ host/IP ທີ່ພອດນີ້
+#   ເຂົ້າຜ່ານໂດເມນຂອງເຊີບເວີອື່ນ (ເຮັດ HTTPS ທີ່ນັ້ນແລ້ວສົ່ງຕໍ່ມາທີ່ http://<IP>:3022) — ຕັ້ງ TRUSTED_PROXIES (ເບິ່ງ DEPLOY.md)
+{
+	servers {
+		# ເຊື່ອ X-Forwarded-Proto/Host/For ຈາກ reverse proxy ໜ້າເຮົາ — ບໍ່ຊັ້ນ Caddy ຂຽນທັບເປັນ "http"
+		trusted_proxies static {$TRUSTED_PROXIES:private_ranges}
+	}
+}
+
+{$APP_SITE} {
+	encode zstd gzip
+	# IIS ມີກົດ redirect /hrms → /hrms/ ຈຶ່ງສົ່ງ /hrms/ ເຂົ້າມາ — rewrite ພາຍໃນເປັນ /hrms ໃຫ້ Next.js ຮັບຕົງໆ
+	# ເພື່ອບໍ່ໃຫ້ Next.js redirect /hrms/ → /hrms ກັບໄປວົນລູບກັບ IIS
+	@hrmsRoot path /hrms/
+	rewrite @hrmsRoot /hrms
+	# ແອັບໃນ container ຟັງພອດ 3000 ສະເໝີ (3022 ຄືພອດທີ່ browser ໃຊ້ ຕັ້ງໃນ APP_SITE)
+	reverse_proxy app:3000
+}
+
+# Prisma Studio — ບໍ່ມີ login ໃນຕົວ ຈຶ່ງບັງຄັບ basic auth ທີ່ນີ້ (ລະຫັດຜ່ານຢູ່ໃນ STUDIO_PASSWORD ຂອງ .env ເທິງເຊີບເວີ)
+http://:5559 {
+	basic_auth {
+		{$STUDIO_USER} {$STUDIO_PASSWORD_HASH}
+	}
+	reverse_proxy studio:5555
+}

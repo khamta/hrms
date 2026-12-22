@@ -21,6 +21,7 @@ import {
   Textarea,
   Badge,
 } from "@/components/ui/primitives";
+import { withBasePath } from "@/config/base-path";
 import { parseCoordinatesInput } from "@/lib/hrm-calc";
 
 interface ScanZoneRow {
@@ -73,7 +74,7 @@ export default function ScanZonesPage() {
   const loadZones = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/scan-zones");
+      const res = await fetch(withBasePath("/api/scan-zones"));
       const json = await res.json();
       setZones(Array.isArray(json.data) ? json.data : []);
       if (json.organization) {
@@ -178,7 +179,7 @@ export default function ScanZonesPage() {
         radiusM: Number(form.radiusM),
         isActive: form.isActive,
       };
-      const res = await fetch("/api/scan-zones", {
+      const res = await fetch(withBasePath("/api/scan-zones"), {
         method: editingId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -196,7 +197,7 @@ export default function ScanZonesPage() {
   };
 
   const handleToggleActive = async (zone: ScanZoneRow) => {
-    await fetch("/api/scan-zones", {
+    await fetch(withBasePath("/api/scan-zones"), {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...zone, isActive: !zone.isActive }),
@@ -206,7 +207,7 @@ export default function ScanZonesPage() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("ຢືນຢັນການລຶບພື້ນທີ່ສະແກນນີ້?")) return;
-    const res = await fetch(`/api/scan-zones?id=${encodeURIComponent(id)}`, {
+    const res = await fetch(withBasePath(`/api/scan-zones?id=${encodeURIComponent(id)}`), {
       method: "DELETE",
     });
     if (!res.ok) {

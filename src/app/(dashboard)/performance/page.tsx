@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Plus, TrendingUp, Award } from "lucide-react";
 import { Button, Card, Input, Label, Modal, Select, Textarea, Badge } from "@/components/ui/primitives";
+import { withBasePath } from "@/config/base-path";
 import { formatCurrency, formatDate } from "@/lib/format";
 
 interface EvalRow {
@@ -74,9 +75,9 @@ export default function PerformancePage() {
 
   const loadData = useCallback(async () => {
     const [perfRes, empRes, catRes] = await Promise.all([
-      fetch("/api/performance").then((r) => r.json()),
-      fetch("/api/employees").then((r) => r.json()),
-      fetch("/api/kpi-catalog").then((r) => r.json()),
+      fetch(withBasePath("/api/performance")).then((r) => r.json()),
+      fetch(withBasePath("/api/employees")).then((r) => r.json()),
+      fetch(withBasePath("/api/kpi-catalog")).then((r) => r.json()),
     ]);
     setEvaluations(perfRes.evaluations ?? []);
     setTrainings(perfRes.trainings ?? []);
@@ -109,7 +110,7 @@ export default function PerformancePage() {
       maxScore: Number(c.maxScore),
       score: scores[c.id] ?? 80,
     }));
-    const res = await fetch("/api/performance", {
+    const res = await fetch(withBasePath("/api/performance"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mode: "KPI", employeeId: kpiEmpId, periodLabel, strengths, improvements, items }),
@@ -125,7 +126,7 @@ export default function PerformancePage() {
 
   const submitTrn = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch("/api/performance", {
+    const res = await fetch(withBasePath("/api/performance"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mode: "TRAINING", ...trnForm }),

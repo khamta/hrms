@@ -8,6 +8,7 @@ import React, {
   useState,
 } from "react";
 import { Download, Share, PlusSquare, WifiOff, X } from "lucide-react";
+import { BASE_PATH, withBasePath } from "@/config/base-path";
 import { Button, Modal } from "@/components/ui/primitives";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -50,7 +51,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     // Register service worker
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {
       navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
+        .register(withBasePath("/sw.js"), { scope: `${BASE_PATH}/` })
         .catch(() => {
           // ignore registration errors on unsupported environments
         });
@@ -158,7 +159,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
           <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-blue-200 bg-[#172554] p-3 text-white shadow-xl">
             <div className="flex items-center gap-2.5 min-w-0">
               <img
-                src="/icons/icon-192x192.png"
+                src={withBasePath("/icons/icon-192x192.png")}
                 alt="HRMS"
                 className="h-10 w-10 shrink-0 rounded-xl ring-1 ring-amber-400/50"
               />
@@ -195,7 +196,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
         <div className="space-y-4 text-sm text-slate-700">
           <div className="flex items-center gap-3 rounded-xl bg-[#EFF6FF] p-3">
             <img
-              src="/icons/icon-192x192.png"
+              src={withBasePath("/icons/icon-192x192.png")}
               alt="HRMS"
               className="h-12 w-12 rounded-xl shadow"
             />

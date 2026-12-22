@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { withBasePath } from "@/config/base-path";
 import { MasterCrud } from "@/components/crud/master-crud";
 import { formatCurrency } from "@/lib/format";
 
@@ -20,7 +21,7 @@ export default function PositionsPage() {
   const [depts, setDepts] = useState<Array<{ id: string; name: string }>>([]);
 
   useEffect(() => {
-    fetch("/api/departments")
+    fetch(withBasePath("/api/departments"))
       .then((r) => r.json())
       .then((j) => setDepts(j.data ?? []));
   }, []);

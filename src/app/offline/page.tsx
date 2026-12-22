@@ -1,6 +1,7 @@
 "use client";
 
 import { WifiOff, RefreshCw } from "lucide-react";
+import { withBasePath } from "@/config/base-path";
 import { Button, Card } from "@/components/ui/primitives";
 
 export default function OfflinePage() {
@@ -9,7 +10,7 @@ export default function OfflinePage() {
       <Card className="w-full max-w-sm p-6 text-center space-y-4 shadow-2xl">
         <div className="mx-auto h-16 w-16 overflow-hidden rounded-2xl shadow-md ring-2 ring-amber-400/50">
           <img
-            src="/icons/icon-192x192.png"
+            src={withBasePath("/icons/icon-192x192.png")}
             alt="HRMS"
             className="h-full w-full object-cover"
           />

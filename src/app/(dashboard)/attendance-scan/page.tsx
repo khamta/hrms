@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { withBasePath } from "@/config/base-path";
 import {
   QrCode,
   MapPin,
@@ -177,7 +178,7 @@ export default function AttendanceScanPage() {
   const loadContext = useCallback(async () => {
     setContextLoading(true);
     try {
-      const res = await fetch("/api/attendance/context");
+      const res = await fetch(withBasePath("/api/attendance/context"));
       const json = await res.json();
       if (json.user?.role) setUserRole(json.user.role);
       const emp: MyEmployee | null = json.myEmployee ?? null;
@@ -352,7 +353,7 @@ export default function AttendanceScanPage() {
                 photoDataUrl,
               };
 
-      const res = await fetch("/api/attendance/scan", {
+      const res = await fetch(withBasePath("/api/attendance/scan"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

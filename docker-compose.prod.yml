@@ -1,0 +1,105 @@
+# HRMS — production (ເຊີບເວີ Linux ເຄື່ອງດຽວກັບ SACDMS / Lottery / Lottery Online / Souksamai Store)
+# ໃຊ້ image ທີ່ GitHub Actions build ແລ້ວ push ຂຶ້ນ GHCR
+#
+# ຢູ່ຮ່ວມເຄື່ອງກັບລະບົບອື່ນໄດ້: ຊື່ container / network / volume ຂຶ້ນຕົ້ນດ້ວຍ hrms- ທັງໝົດ
+# ແລະ ພອດບໍ່ຊົນກັນ (SACDMS 3001/5555 · Lottery 3002/5556 · Lottery Online 3020/5557 · Soukstore 3021/5558 · HRMS 3022/5559)
+#
+# ຄັ້ງແລກເທິງເຊີບເວີ: sudo bash setup-server.sh --token <TOKEN>  (ສ້າງ .env + ຕິດຕັ້ງ runner) — ເບິ່ງ DEPLOY.md
+# ຫຼັງຈາກນັ້ນ GitHub Actions (.github/workflows/deploy.yml) ຈະ pull + up ໃຫ້ທຸກຄັ້ງທີ່ push ຂຶ້ນ main
+
+name: hrms
+
+x-app: &app
+  image: ${APP_IMAGE:-ghcr.io/khamta/hrms:latest}
+  environment: &app-env
+    DATABASE_URL: postgresql://${POSTGRES_USER:-hrms}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:-hrms}?schema=public&sslmode=disable
+    TZ: Asia/Vientiane
+  networks: [hrms-net]
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: hrms-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hrms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-hrms}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+      TZ: Asia/Vientiane
+      PGTZ: Asia/Vientiane
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hrms} -d ${POSTGRES_DB:-hrms} -q"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    stop_grace_period: 30s
+    networks: [hrms-net]
+
+  migrate:
+    <<: *app
+    container_name: hrms-migrate
+    command: ["bun", "docker/migrate.ts"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    <<: *app
+    container_name: hrms-app
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET is required}
+      AUTH_TRUST_HOST: "true"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  studio:
+    <<: *app
+    container_name: hrms-studio
+    restart: unless-stopped
+    command: ["node_modules/.bin/prisma", "studio", "--port", "5555", "--hostname", "0.0.0.0", "--browser", "none"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: hrms-caddy
+    restart: unless-stopped
+    ports:
+      # ແອັບ http://<IP>:3022 (APP_SITE="http://:3022")
+      - "3022:3022"
+      # Prisma Studio (basic auth) — ໃຊ້ໃນວົງແລນເທົ່ານັ້ນ
+      - "5559:5559"
+    environment:
+      APP_SITE: ${APP_SITE:-http://:3022}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-private_ranges}
+      STUDIO_USER: ${STUDIO_USER:-admin}
+      STUDIO_PASSWORD_HASH: ${STUDIO_PASSWORD_HASH:?STUDIO_PASSWORD_HASH is required}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+      - studio
+    networks: [hrms-net]
+
+networks:
+  hrms-net:
+    name: hrms-net
+
+volumes:
+  pgdata:
+    name: hrms-pgdata
+  caddy_data:
+    name: hrms-caddy-data
+  caddy_config:
+    name: hrms-caddy-config

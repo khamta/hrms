@@ -1,0 +1,18 @@
+node_modules
+.next
+.git
+.env
+.env*.local
+*.tsbuildinfo
+npm-debug.log*
+coverage
+backups
+docs
+PROJECT_BRIEF_*.yaml
+# ໄຟລ໌ deploy — ບໍ່ຕ້ອງຢູ່ໃນ image
+.github
+docker-compose*.yml
+.env.production.example
+docker/Caddyfile
+docker/setup-server.sh
+DEPLOY.md

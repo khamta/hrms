@@ -5,6 +5,7 @@ import Link from "next/link";
 import { IdCard } from "lucide-react";
 import { MasterCrud } from "@/components/crud/master-crud";
 import { Badge } from "@/components/ui/primitives";
+import { withBasePath } from "@/config/base-path";
 import { formatCurrency, formatDate } from "@/lib/format";
 
 interface EmpRow {
@@ -42,9 +43,9 @@ export default function EmployeesPage() {
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/departments").then((r) => r.json()),
-      fetch("/api/positions").then((r) => r.json()),
-      fetch("/api/work-shifts").then((r) => r.json()),
+      fetch(withBasePath("/api/departments")).then((r) => r.json()),
+      fetch(withBasePath("/api/positions")).then((r) => r.json()),
+      fetch(withBasePath("/api/work-shifts")).then((r) => r.json()),
     ]).then(([d, p, s]) => {
       setDepts(d.data ?? []);
       setPositions(p.data ?? []);

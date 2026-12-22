@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, AlertCircle, QrCode, KeyRound, ArrowLeft } from "lucide-react";
 import { Button, Card, Input, Label, Badge } from "@/components/ui/primitives";
+import { withBasePath } from "@/config/base-path";
 import { formatTime } from "@/lib/format";
 
 export default function KioskPage() {
@@ -31,7 +32,7 @@ export default function KioskPage() {
     setLoading(true);
     setFeedback(null);
     try {
-      const res = await fetch("/api/attendance/scan", {
+      const res = await fetch(withBasePath("/api/attendance/scan"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
@@ -63,7 +64,7 @@ export default function KioskPage() {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl ring-1 ring-amber-400/50 shadow">
-              <img src="/icons/icon-192x192.png" alt="HRMS" className="h-full w-full object-cover" />
+              <img src={withBasePath("/icons/icon-192x192.png")} alt="HRMS" className="h-full w-full object-cover" />
             </div>
             <div className="min-w-0">
               <p className="text-sm font-bold truncate">HRMS ATTENDANCE KIOSK</p>

@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Lock, Mail, ScanLine } from "lucide-react";
+import { withBasePath } from "@/config/base-path";
 import { Button, Card, Input, Label } from "@/components/ui/primitives";
 import { useI18n } from "@/i18n/client";
 
@@ -40,7 +42,7 @@ export default function LoginPage() {
         <div className="bg-[#172554] px-6 py-7 text-center text-white border-b-4 border-[#D97706]">
           <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl shadow-lg ring-2 ring-amber-400/50">
             <img
-              src="/icons/icon-192x192.png"
+              src={withBasePath("/icons/icon-192x192.png")}
               alt="HRMS Logo"
               className="h-full w-full object-cover"
             />
@@ -95,12 +97,12 @@ export default function LoginPage() {
 
           <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
             <span className="text-slate-500">ໜ້າຈໍ Kiosk ໜ້າຫ້ອງການ:</span>
-            <a
+            <Link
               href="/kiosk"
               className="inline-flex items-center gap-1 font-semibold text-[#D97706] hover:underline"
             >
               <ScanLine className="h-3.5 w-3.5" /> ເປີດ Kiosk ສະແກນບັດ
-            </a>
+            </Link>
           </div>
         </form>
       </Card>

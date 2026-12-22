@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Plus, Check, X, CalendarOff } from "lucide-react";
 import { Button, Card, Input, Label, Modal, Select, Textarea, Badge } from "@/components/ui/primitives";
+import { withBasePath } from "@/config/base-path";
 import { formatDate } from "@/lib/format";
 
 interface LeaveReq {
@@ -45,9 +46,9 @@ export default function LeaveRequestsPage() {
 
   const loadData = useCallback(async () => {
     const [lvRes, empRes, ltRes] = await Promise.all([
-      fetch("/api/leave-requests").then((r) => r.json()),
-      fetch("/api/employees").then((r) => r.json()),
-      fetch("/api/leave-types").then((r) => r.json()),
+      fetch(withBasePath("/api/leave-requests")).then((r) => r.json()),
+      fetch(withBasePath("/api/employees")).then((r) => r.json()),
+      fetch(withBasePath("/api/leave-types")).then((r) => r.json()),
     ]);
     setRequests(lvRes.requests ?? []);
     setBalances(lvRes.balances ?? []);
@@ -66,7 +67,7 @@ export default function LeaveRequestsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch("/api/leave-requests", {
+    const res = await fetch(withBasePath("/api/leave-requests"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
@@ -82,7 +83,7 @@ export default function LeaveRequestsPage() {
   };
 
   const handleDecision = async (id: string, decision: "APPROVE" | "REJECT") => {
-    const res = await fetch("/api/leave-requests", {
+    const res = await fetch(withBasePath("/api/leave-requests"), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, decision }),

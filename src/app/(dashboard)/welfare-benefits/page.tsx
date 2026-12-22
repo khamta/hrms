@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Plus, Check, X, Gift } from "lucide-react";
 import { Button, Card, Input, Label, Modal, Select, Textarea, Badge } from "@/components/ui/primitives";
+import { withBasePath } from "@/config/base-path";
 import { formatCurrency, formatDate } from "@/lib/format";
 
 interface AssignmentRow {
@@ -40,9 +41,9 @@ export default function WelfareBenefitsPage() {
 
   const loadData = useCallback(async () => {
     const [wfRes, empRes, typeRes] = await Promise.all([
-      fetch("/api/welfare").then((r) => r.json()),
-      fetch("/api/employees").then((r) => r.json()),
-      fetch("/api/welfare-types").then((r) => r.json()),
+      fetch(withBasePath("/api/welfare")).then((r) => r.json()),
+      fetch(withBasePath("/api/employees")).then((r) => r.json()),
+      fetch(withBasePath("/api/welfare-types")).then((r) => r.json()),
     ]);
     setAssignments(wfRes.assignments ?? []);
     setClaims(wfRes.claims ?? []);
@@ -60,7 +61,7 @@ export default function WelfareBenefitsPage() {
 
   const submitClaim = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch("/api/welfare", {
+    const res = await fetch(withBasePath("/api/welfare"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mode: "CLAIM", ...claimForm }),
@@ -77,7 +78,7 @@ export default function WelfareBenefitsPage() {
 
   const submitAssign = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch("/api/welfare", {
+    const res = await fetch(withBasePath("/api/welfare"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -96,7 +97,7 @@ export default function WelfareBenefitsPage() {
   };
 
   const decideClaim = async (id: string, decision: "APPROVED" | "REJECTED") => {
-    await fetch("/api/welfare", {
+    await fetch(withBasePath("/api/welfare"), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, decision }),

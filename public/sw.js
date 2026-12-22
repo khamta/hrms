@@ -1,10 +1,11 @@
-const CACHE_NAME = "hrms-pwa-v1";
+const BASE_PATH = "/hrms";
+const CACHE_NAME = "hrms-pwa-v2";
 const PRECACHE_URLS = [
-  "/offline",
-  "/manifest.webmanifest",
-  "/icons/icon-192x192.png",
-  "/icons/icon-512x512.png",
-  "/icons/apple-touch-icon.png",
+  `${BASE_PATH}/offline`,
+  `${BASE_PATH}/manifest.webmanifest`,
+  `${BASE_PATH}/icons/icon-192x192.png`,
+  `${BASE_PATH}/icons/icon-512x512.png`,
+  `${BASE_PATH}/icons/apple-touch-icon.png`,
 ];
 
 self.addEventListener("install", (event) => {
@@ -39,9 +40,9 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Never cache API or auth endpoints
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith(`${BASE_PATH}/api/`)) return;
 
-  // Network-first for HTML page navigations, fallback to cache then /offline
+  // Network-first for HTML page navigations, fallback to cache then /hrms/offline
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -55,7 +56,7 @@ self.addEventListener("fetch", (event) => {
         .catch(async () => {
           const cached = await caches.match(request);
           if (cached) return cached;
-          const offline = await caches.match("/offline");
+          const offline = await caches.match(`${BASE_PATH}/offline`);
           return offline || new Response("Offline", { status: 503 });
         })
     );
@@ -64,8 +65,8 @@ self.addEventListener("fetch", (event) => {
 
   // Cache-first for static assets & icons
   if (
-    url.pathname.startsWith("/icons/") ||
-    url.pathname.startsWith("/_next/static/")
+    url.pathname.startsWith(`${BASE_PATH}/icons/`) ||
+    url.pathname.startsWith(`${BASE_PATH}/_next/static/`)
   ) {
     event.respondWith(
       caches.match(request).then((cached) => {

@@ -2,7 +2,10 @@ import NextAuth, { type DefaultSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import type { Role } from "@prisma/client";
+import { BASE_PATH } from "@/config/base-path";
 import { prisma } from "./prisma";
+
+const COOKIE_PATH = BASE_PATH || "/";
 
 declare module "next-auth" {
   interface Session {
@@ -27,6 +30,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
   pages: {
     signIn: "/login",
+  },
+  // ແຍກຊື່ ແລະ path ຂອງຄຸກກີ້ສະເພາະ HRMS ບໍ່ໃຫ້ຊົນກັບລະບົບອື່ນເທິງໂດເມນ/IP ດຽວກັນ (ເຊັ່ນ /lty, /lty-online, /soukstore)
+  cookies: {
+    sessionToken: {
+      name: "hrms.session-token",
+      options: { path: COOKIE_PATH },
+    },
+    callbackUrl: {
+      name: "hrms.callback-url",
+      options: { path: COOKIE_PATH },
+    },
+    csrfToken: {
+      name: "hrms.csrf-token",
+      options: { path: COOKIE_PATH },
+    },
   },
   providers: [
     Credentials({

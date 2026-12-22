@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Plus, Check, X, Timer } from "lucide-react";
 import { Button, Card, Input, Label, Modal, Select, Textarea, Badge } from "@/components/ui/primitives";
+import { withBasePath } from "@/config/base-path";
 import { formatDate } from "@/lib/format";
 
 interface OtRow {
@@ -35,8 +36,8 @@ export default function OvertimeRequestsPage() {
 
   const loadData = useCallback(async () => {
     const [otRes, empRes] = await Promise.all([
-      fetch("/api/overtime-requests").then((r) => r.json()),
-      fetch("/api/employees").then((r) => r.json()),
+      fetch(withBasePath("/api/overtime-requests")).then((r) => r.json()),
+      fetch(withBasePath("/api/employees")).then((r) => r.json()),
     ]);
     setRows(otRes.data ?? []);
     setEmployees(empRes.data ?? []);
@@ -49,7 +50,7 @@ export default function OvertimeRequestsPage() {
 
   const submitOt = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch("/api/overtime-requests", {
+    const res = await fetch(withBasePath("/api/overtime-requests"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
@@ -62,7 +63,7 @@ export default function OvertimeRequestsPage() {
   };
 
   const decide = async (id: string, decision: "APPROVED" | "REJECTED") => {
-    await fetch("/api/overtime-requests", {
+    await fetch(withBasePath("/api/overtime-requests"), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, decision }),
